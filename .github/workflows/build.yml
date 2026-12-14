@@ -28,42 +28,20 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
 
-      # Play Store imza anahtarı GitHub Secrets'ta varsa kullan (yoksa debug imzasıyla derlenir)
-      - name: İmza anahtarını hazırla
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        if: ${{ env.KEYSTORE_BASE64 != '' }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
-          cat > android/key.properties <<PROPS
-          storePassword=$KEYSTORE_PASSWORD
-          keyPassword=$KEYSTORE_PASSWORD
-          keyAlias=$KEY_ALIAS
-          storeFile=upload-keystore.jks
-          PROPS
-
-      - name: APK ve AAB derle
+      - name: APK derle
         run: |
           flutter build apk --release --build-number=${{ github.run_number }}
-          flutter build appbundle --release --build-number=${{ github.run_number }}
           cp build/app/outputs/flutter-apk/app-release.apk Sohbet.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sohbet.aab
 
       - uses: actions/upload-artifact@v4
         with:
           name: sohbet-android
-          path: |
-            Sohbet.apk
-            Sohbet.aab
+          path: Sohbet.apk
 
       - name: Sürüm yayınla (Releases sayfasına)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Sohbet v1.0.${{ github.run_number }}
-          body: Telefona kurmak için **Sohbet.apk** dosyasını indir. Play Store için **Sohbet.aab** kullanılır.
-          files: |
-            Sohbet.apk
-            Sohbet.aab
+          body: Telefona kurmak için **Sohbet.apk** dosyasını indir.
+          files: Sohbet.apk
