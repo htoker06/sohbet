@@ -14,5 +14,5 @@ WhatsApp benzeri, Flutter + Supabase ile yazılmış Android mesajlaşma uygulam
 
 ## Kurulum
 1. `supabase/schema.sql` dosyasını Supabase SQL Editor'de çalıştır.
-2. `lib/config.dart` içindeki URL ve publishable key'i kendi projenle değiştir.
+2. Supabase bağlantı bilgileri `lib/config.dart` içinde.
 3. `main` dalına yüklediğinde GitHub Actions APK ve AAB üretir; **Releases** sayfasından indirebilirsin.

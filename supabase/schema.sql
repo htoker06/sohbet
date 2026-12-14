@@ -213,3 +213,12 @@ returns boolean language sql stable security definer set search_path = public as
   select not exists (select 1 from profiles where username = lower(p_username));
 $$;
 grant execute on function public.username_available(text) to anon, authenticated;
+
+-- ---------- TABLO İZİNLERİ ----------
+-- (Yeni Supabase projelerinde tablolara erişim izni otomatik verilmiyor.
+--  Satır bazında kim neyi görebilir, yukarıdaki RLS kuralları belirler.)
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles     to authenticated;
+grant select, update on public.chats        to authenticated;
+grant select, delete on public.chat_members to authenticated;
+grant select, insert, delete on public.messages to authenticated;
