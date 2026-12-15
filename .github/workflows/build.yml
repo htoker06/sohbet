@@ -1,4 +1,4 @@
-name: Android derleme
+name: Android ve iPhone derleme
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -38,10 +38,50 @@ jobs:
           name: sohbet-android
           path: Sohbet.apk
 
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # Apple imzası olmadan derlenir. IPA'yı iPhone'a kurmak için
+      # Sideloadly / AltStore gibi bir araçla kendi Apple kimliğinle imzalaman gerekir.
+      - name: iPhone (IPA) derle
+        run: |
+          flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr Sohbet.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sohbet-ios
+          path: Sohbet.ipa
+
+  release:
+    needs: [android, ios]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
       - name: Sürüm yayınla (Releases sayfasına)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Sohbet v1.0.${{ github.run_number }}
-          body: Telefona kurmak için **Sohbet.apk** dosyasını indir.
-          files: Sohbet.apk
+          body: |
+            **Android:** telefona kurmak için **Sohbet.apk** dosyasını indir.
+            **iPhone:** **Sohbet.ipa** dosyasını indir ve Sideloadly veya AltStore ile kendi Apple kimliğinle kur.
+          files: |
+            Sohbet.apk
+            Sohbet.ipa

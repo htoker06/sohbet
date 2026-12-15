@@ -22,6 +22,10 @@ class SohbetApp extends StatelessWidget {
       title: 'Sohbet',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      // Uygulama dili Türkçe (Android ve iPhone'da sistem metinleri dahil).
+      locale: const Locale('tr', 'TR'),
+      supportedLocales: const [Locale('tr', 'TR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const AuthGate(),
     );
   }
